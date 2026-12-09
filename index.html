@@ -1,0 +1,902 @@
+<!-- index.html (v1a) -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hostel Manager</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0f766e">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--pri:#0f766e;--pri-d:#0b5a54;--pri-l:#e3f3f1;--bg:#f3f5f7;--card:#fff;--tx:#1f2937;--mut:#6b7280;--line:#e5e7eb;--red:#b91c1c;--redl:#fee2e2;--amb:#92400e;--ambl:#fef3c7;--grn:#166534;--grnl:#dcfce7}
+*{box-sizing:border-box}
+html,body{margin:0;font-family:Arial,Helvetica,sans-serif;background:var(--bg);color:var(--tx);font-size:15px;-webkit-text-size-adjust:100%}
+h1{font-size:22px;margin:0}
+h2{font-size:17px;margin:0 0 10px}
+h3{font-size:15px;margin:0}
+p{margin:0 0 10px}
+a{color:var(--pri)}
+button,input,select,textarea{font-family:inherit;font-size:16px}
+.mut{color:var(--mut)}
+.sm{font-size:13px}
+.right{text-align:right}
+.nowrap{white-space:nowrap}
+[hidden]{display:none!important}
+
+#shell{display:flex;min-height:100vh}
+#side{width:224px;flex:none;background:#fff;border-right:1px solid var(--line);padding:14px 10px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:4px}
+.brand{font-weight:bold;font-size:17px;color:var(--pri-d);padding:6px 10px 12px}
+.nav{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:0;border-radius:10px;padding:10px 12px;cursor:pointer;color:var(--tx)}
+.nav:hover{background:#f3f4f6}
+.nav.on{background:var(--pri-l);color:var(--pri-d);font-weight:bold}
+.sidefoot{margin-top:auto;border-top:1px solid var(--line);padding-top:10px}
+.me{padding:4px 12px 8px;font-size:13px;color:var(--mut)}
+#main{flex:1;min-width:0;padding:20px 22px 40px}
+#top{display:none}
+#bnav{display:none}
+.head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.tools input,.tools select{padding:9px 10px;border:1px solid #d1d5db;border-radius:10px;background:#fff;min-width:0}
+.tools .grow{flex:1;min-width:150px}
+
+.card{background:var(--card);border-radius:14px;padding:14px;box-shadow:0 1px 2px rgba(0,0,0,.05);margin-bottom:14px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:14px}
+.stat{background:#fff;border-radius:14px;padding:14px;box-shadow:0 1px 2px rgba(0,0,0,.05)}
+.stat .n{font-size:22px;font-weight:bold;margin:4px 0}
+.stat .l{font-size:13px;color:var(--mut)}
+.stat.bad .n{color:var(--red)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+
+.btn{border:1px solid #d1d5db;background:#fff;color:var(--tx);padding:10px 14px;border-radius:10px;cursor:pointer;font-weight:bold}
+.btn:hover{background:#f9fafb}
+.btn.pri{background:var(--pri);border-color:var(--pri);color:#fff}
+.btn.pri:hover{background:var(--pri-d)}
+.btn.danger{color:var(--red);border-color:#fca5a5}
+.btn.sm{padding:6px 10px;font-size:13px}
+.btn.block{width:100%}
+.btn:disabled{opacity:.6;cursor:wait}
+.chips{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.chip{border:1px solid #d1d5db;background:#fff;border-radius:999px;padding:7px 13px;cursor:pointer;font-size:14px}
+.chip.on{background:var(--pri);color:#fff;border-color:var(--pri)}
+.tag{display:inline-block;padding:3px 9px;border-radius:999px;font-size:12px;font-weight:bold;background:#f3f4f6;color:#374151}
+.tag.red{background:var(--redl);color:var(--red)}
+.tag.grn{background:var(--grnl);color:var(--grn)}
+.tag.amb{background:var(--ambl);color:var(--amb)}
+
+.rooms{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.room{margin:0}
+.rhead{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.rhead h3{flex:1}
+.seats{display:flex;flex-direction:column;gap:6px}
+.seat{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;border-radius:10px;padding:8px 10px;cursor:pointer;border:1px solid var(--line);background:#fff;width:100%}
+.seat.occ{background:var(--pri-l);border-color:#b7dcd7}
+.seat.vac{border-style:dashed;color:var(--mut)}
+.seat b{font-size:13px}
+.seat span{font-size:14px}
+
+.list .row{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:11px 4px;border-top:1px solid var(--line);cursor:pointer}
+.list .row:first-child{border-top:0}
+.list .row .l{min-width:0}
+.list .row .l b{display:block}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px}
+.tcard{background:#fff;border-radius:14px;padding:13px;box-shadow:0 1px 2px rgba(0,0,0,.05);cursor:pointer;display:flex;flex-direction:column;gap:5px}
+.tcard .top{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.tablewrap{overflow-x:auto;background:#fff;border-radius:14px;box-shadow:0 1px 2px rgba(0,0,0,.05)}
+table{border-collapse:collapse;width:100%;min-width:640px}
+th,td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--line);font-size:14px;vertical-align:top}
+th{background:#f9fafb;font-size:13px;color:var(--mut)}
+td.num,th.num{text-align:right}
+tr.tot td{font-weight:bold;background:#f9fafb}
+.empty{padding:26px;text-align:center;color:var(--mut)}
+
+.overlay{position:fixed;inset:0;background:rgba(17,24,39,.5);z-index:50;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:#fff;width:100%;max-width:580px;max-height:93vh;display:flex;flex-direction:column;border-radius:18px 18px 0 0}
+.sheet.wide{max-width:720px}
+.sh-head{display:flex;align-items:center;justify-content:space-between;padding:14px 16px 6px}
+.sh-head h2{margin:0}
+.x{border:0;background:#f3f4f6;border-radius:999px;width:34px;height:34px;font-size:16px;cursor:pointer}
+.sh-body{overflow:auto;padding:8px 16px 20px}
+@media(min-width:700px){.overlay{align-items:center}.sheet{border-radius:18px}}
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px}
+.fld{display:flex;flex-direction:column;gap:4px;min-width:0}
+.fld.full{grid-column:1/-1}
+.fld label{font-size:13px;color:var(--mut)}
+.fld input,.fld select,.fld textarea{padding:10px;border:1px solid #d1d5db;border-radius:10px;background:#fff;width:100%;min-width:0}
+.fld small{color:var(--mut);font-size:12px}
+.chk{display:flex;gap:8px;align-items:center;grid-column:1/-1;font-size:15px}
+.chk input{width:20px;height:20px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.actions .btn{flex:1;min-width:110px}
+.err{background:var(--redl);color:var(--red);padding:10px 12px;border-radius:10px;margin-top:10px;font-size:14px}
+.note{background:var(--ambl);color:var(--amb);padding:10px 12px;border-radius:10px;margin:8px 0;font-size:14px}
+.kv{display:grid;grid-template-columns:130px 1fr;gap:6px 10px;margin-bottom:12px;font-size:14px}
+.kv div:nth-child(odd){color:var(--mut)}
+.login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:16px}
+.lcard{width:100%;max-width:360px}
+.lcard .logo{font-size:40px}
+.lcard .fld{margin-bottom:12px}
+#toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#111827;color:#fff;padding:10px 16px;border-radius:999px;z-index:80;font-size:14px;max-width:90%;text-align:center}
+#loader{position:fixed;inset:0;background:rgba(255,255,255,.55);z-index:90;display:flex;align-items:center;justify-content:center}
+.spin{width:38px;height:38px;border:4px solid #cbd5d4;border-top-color:var(--pri);border-radius:50%;animation:sp .8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.idimg{max-width:100%;border-radius:10px;border:1px solid var(--line)}
+
+@media(max-width:860px){
+  #side{display:none}
+  #top{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:15}
+  #top b{color:var(--pri-d)}
+  #main{padding:0 0 90px}
+  #view{padding:14px 12px}
+  #shell{display:block}
+  #bnav{display:flex;position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);z-index:20;padding-bottom:env(safe-area-inset-bottom)}
+  #bnav button{flex:1;border:0;background:none;padding:8px 2px;font-size:11px;color:var(--mut);display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer}
+  #bnav button span{font-size:20px}
+  #bnav button.on{color:var(--pri-d);font-weight:bold}
+  .two{grid-template-columns:1fr}
+}
+@media(max-width:520px){.fgrid{grid-template-columns:1fr}.kv{grid-template-columns:105px 1fr}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="toast" hidden></div>
+<div id="loader" hidden><div class="spin"></div></div>
+<script src="config.js"></script>
+<script>
+// index.html (v1a) : app code
+'use strict';
+var API = (typeof API_URL !== 'undefined') ? API_URL : '';
+var S = { token: null, me: null, data: { rooms: [], tenants: [], payments: [], expenses: [], settings: {} }, D: null, view: 'dash', ui: {}, users: [], installEv: null };
+var TYPES = ['Rent', 'Security Deposit', 'AC Charges', 'Misc', 'Deposit Refund'];
+var INCOME = ['Rent', 'Security Deposit', 'AC Charges', 'Misc'];
+var METHODS = ['Cash', 'Bank transfer', 'Mobile wallet', 'Other'];
+var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+var NAV = [
+  { id: 'dash', l: 'Home', i: '🏠', r: 'owner,admin,warden' },
+  { id: 'rooms', l: 'Rooms', i: '🛏️', r: 'owner,admin,warden' },
+  { id: 'tenants', l: 'Tenants', i: '👩', r: 'owner,admin,warden' },
+  { id: 'pay', l: 'Payments', i: '💰', r: 'owner,admin,warden' },
+  { id: 'exp', l: 'Expenses', i: '🧾', r: 'owner,admin' },
+  { id: 'rep', l: 'Reports', i: '📊', r: 'owner,admin' },
+  { id: 'users', l: 'Users', i: '👥', r: 'owner' },
+  { id: 'set', l: 'Settings', i: '⚙️', r: 'owner' }
+];
+
+// ---------- small helpers ----------
+function $(s, r) { return (r || document).querySelector(s); }
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { return null; } return null; }
+function currency() { return (S.data.settings && S.data.settings.Currency) || 'Rs'; }
+function money(n) { return currency() + ' ' + Number(n || 0).toLocaleString('en-US', { maximumFractionDigits: 2 }); }
+function pad(n) { return String(n).padStart(2, '0'); }
+function todayISO() { var d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+function fmtDate(iso) { if (!iso) return '-'; var p = iso.split('-'); return (+p[2]) + ' ' + MON[p[1] - 1] + ' ' + p[0]; }
+function fmtMonth(ym) { if (!ym) return '-'; var p = ym.split('-'); return MON[p[1] - 1] + ' ' + p[0]; }
+function addMonths(iso, n) {
+  var p = iso.split('-').map(Number); var t = (p[1] - 1) + n;
+  var ny = p[0] + Math.floor(t / 12); var nm = ((t % 12) + 12) % 12;
+  var dim = new Date(ny, nm + 1, 0).getDate();
+  return ny + '-' + pad(nm + 1) + '-' + pad(Math.min(p[2], dim));
+}
+function addDays(iso, n) { var p = iso.split('-').map(Number); var d = new Date(p[0], p[1] - 1, p[2] + n); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+function byRoom(a, b) { return String(a.RoomNo !== undefined ? a.RoomNo : a).localeCompare(String(b.RoomNo !== undefined ? b.RoomNo : b), undefined, { numeric: true }); }
+function sum(arr, f) { return arr.reduce(function (a, x) { return a + (f ? f(x) : x); }, 0); }
+function role() { return S.me ? S.me.Role : ''; }
+function isOA() { return role() === 'owner' || role() === 'admin'; }
+function tenantById(id) { return S.data.tenants.filter(function (t) { return t.ID === id; })[0]; }
+function tName(id) { var t = tenantById(id); return t ? t.Name : '-'; }
+function toast(msg) { var t = $('#toast'); t.textContent = msg; t.hidden = false; clearTimeout(toast.h); toast.h = setTimeout(function () { t.hidden = true; }, 2600); }
+
+// ---------- api ----------
+var busy = 0;
+async function api(action, data, quiet) {
+  if (!API || API.indexOf('PASTE') >= 0) throw new Error('App is not set up yet. Open config.js and paste your web app link.');
+  if (!quiet) { busy++; $('#loader').hidden = false; }
+  try {
+    var res = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(Object.assign({ action: action, token: S.token }, data || {})) });
+    var j = await res.json();
+    if (!j.ok) {
+      if (j.code === 'AUTH') { doLogout(); throw new Error('Session ended. Please login again.'); }
+      throw new Error(j.error || 'Something went wrong');
+    }
+    return j;
+  } catch (e) {
+    if (e instanceof TypeError) throw new Error('Cannot connect. Please check your internet.');
+    if (e instanceof SyntaxError) throw new Error('Server problem. Please check the web app deployment.');
+    throw e;
+  } finally {
+    if (!quiet) { busy--; if (!busy) $('#loader').hidden = true; }
+  }
+}
+
+async function reload() {
+  var j = await api('loadAll');
+  S.me = j.me;
+  S.data = { rooms: j.rooms, tenants: j.tenants, payments: j.payments, expenses: j.expenses || [], settings: j.settings || {} };
+  if (S.data.settings.HostelName) store('hs_name', S.data.settings.HostelName);
+  derive();
+  render();
+}
+
+// ---------- rent cycles and derived numbers ----------
+function getCycles(t, extra) {
+  var today = todayISO(); var paid = {}, due = {};
+  S.data.payments.forEach(function (p) {
+    if (p.TenantID === t.ID && p.Type === 'Rent') {
+      paid[p.ForPeriod] = (paid[p.ForPeriod] || 0) + p.Amount;
+      due[p.ForPeriod] = Math.max(due[p.ForPeriod] || 0, p.RentDue || t.MonthlyRent);
+    }
+  });
+  var out = []; var ex = extra || 0;
+  for (var n = 0; n < 600; n++) {
+    var d = addMonths(t.JoinDate, n);
+    if (t.Status === 'Left' && n > 0 && d >= t.LeaveDate) break;
+    if (d > today) { if (ex <= 0) break; ex--; }
+    var dueAmt = due[d] !== undefined ? due[d] : t.MonthlyRent; var p = paid[d] || 0;
+    out.push({ n: n, date: d, paid: p, due: dueAmt, balance: Math.max(0, dueAmt - p) });
+  }
+  return out;
+}
+function derive() {
+  var D = { dues: {}, held: {}, active: [], byRoom: {} };
+  S.data.tenants.forEach(function (t) {
+    var list = getCycles(t, 0).filter(function (c) { return c.balance > 0; });
+    D.dues[t.ID] = { bal: sum(list, function (c) { return c.balance; }), list: list };
+    if (t.Status === 'Active') { D.active.push(t); (D.byRoom[t.RoomNo] = D.byRoom[t.RoomNo] || {})[t.SeatNo] = t; }
+  });
+  S.data.payments.forEach(function (p) {
+    if (p.Type === 'Security Deposit') D.held[p.TenantID] = (D.held[p.TenantID] || 0) + p.Amount;
+    if (p.Type === 'Deposit Refund') D.held[p.TenantID] = (D.held[p.TenantID] || 0) - p.Amount;
+  });
+  S.D = D;
+}
+
+// ---------- shell and navigation ----------
+function navItems() { return NAV.filter(function (n) { return n.r.split(',').indexOf(role()) >= 0; }); }
+function render() {
+  if (!S.me) return loginView();
+  var items = navItems();
+  if (!items.some(function (n) { return n.id === S.view; })) S.view = 'dash';
+  var name = S.data.settings.HostelName || 'Hostel Manager';
+  document.title = name;
+  var side = items.map(function (n) { return '<button class="nav' + (n.id === S.view ? ' on' : '') + '" data-act="go" data-v="' + n.id + '"><span>' + n.i + '</span>' + n.l + '</button>'; }).join('');
+  var first = items.slice(0, 4);
+  var bottom = first.map(function (n) { return '<button class="' + (n.id === S.view ? 'on' : '') + '" data-act="go" data-v="' + n.id + '"><span>' + n.i + '</span>' + n.l + '</button>'; }).join('')
+    + '<button data-act="more" class="' + (first.some(function (n) { return n.id === S.view; }) ? '' : 'on') + '"><span>☰</span>More</button>';
+  $('#app').innerHTML = '<div id="shell"><aside id="side"><div class="brand">' + esc(name) + '</div>' + side
+    + '<div class="sidefoot"><div class="me">' + esc(S.me.Name) + ' (' + esc(S.me.Role) + ')</div>'
+    + '<button class="nav" data-act="refresh"><span>🔄</span>Refresh</button>'
+    + '<button class="nav" data-act="install"><span>📲</span>Install app</button>'
+    + '<button class="nav" data-act="changePw"><span>🔑</span>Change password</button>'
+    + '<button class="nav" data-act="logout"><span>🚪</span>Sign out</button></div></aside>'
+    + '<main id="main"><div id="top"><b>' + esc(name) + '</b><button class="btn sm" data-act="refresh">Refresh</button></div><div id="view"></div></main></div>'
+    + '<nav id="bnav">' + bottom + '</nav>';
+  var v = $('#view');
+  v.innerHTML = ({ dash: vDash, rooms: vRooms, tenants: vTenants, pay: vPay, exp: vExp, rep: vRep, users: vUsers, set: vSet })[S.view]();
+  if (S.view === 'tenants') fillTenants();
+  if (S.view === 'pay') fillPay();
+  if (S.view === 'exp') fillExp();
+  window.scrollTo(0, 0);
+}
+async function go(v) {
+  S.view = v;
+  if (v === 'users') { try { var j = await api('listUsers'); S.users = j.users; } catch (e) { toast(e.message); } }
+  render();
+}
+
+// ---------- login ----------
+function loginView(msg) {
+  var name = store('hs_name') || 'Hostel Manager';
+  $('#app').innerHTML = '<div class="login"><form data-form="login" class="card lcard"><div class="logo">🏠</div><h1>' + esc(name) + '</h1><p class="mut">Please sign in</p>'
+    + (msg ? '<div class="err">' + esc(msg) + '</div>' : '')
+    + '<div class="fld"><label>Username</label><input name="u" autocomplete="username" autocapitalize="none" required></div>'
+    + '<div class="fld"><label>Password</label><input name="p" type="password" autocomplete="current-password" required></div>'
+    + '<button class="btn pri block" type="submit">Sign in</button><div class="err" hidden></div></form></div>';
+}
+function doLogout() {
+  store('hs_token', null); S.token = null; S.me = null; closeModal(); loginView();
+}
+
+// ---------- modal and forms ----------
+function openModal(title, body, opts) {
+  opts = opts || {}; closeModal();
+  var m = document.createElement('div'); m.id = 'modal'; m.className = 'overlay';
+  m.innerHTML = '<div class="sheet' + (opts.wide ? ' wide' : '') + '"><div class="sh-head"><h2>' + esc(title) + '</h2>' + (opts.lock ? '' : '<button class="x" data-act="close" type="button">✕</button>') + '</div><div class="sh-body">' + body + '</div></div>';
+  document.body.appendChild(m);
+  return m;
+}
+function closeModal() { var m = $('#modal'); if (m) m.remove(); }
+function fld(o) {
+  var id = 'f_' + o.n; var req = o.req ? ' required' : ''; var inp;
+  if (o.t === 'select') {
+    inp = '<select name="' + o.n + '" id="' + id + '"' + req + '>' + o.opts.map(function (x) {
+      var v = x && x.v !== undefined ? x.v : x; var l = x && x.l !== undefined ? x.l : x;
+      return '<option value="' + esc(v) + '"' + (String(v) === String(o.v) ? ' selected' : '') + (x && x.d ? ' disabled' : '') + '>' + esc(l) + '</option>';
+    }).join('') + '</select>';
+  } else if (o.t === 'textarea') {
+    inp = '<textarea name="' + o.n + '" id="' + id + '" rows="2">' + esc(o.v) + '</textarea>';
+  } else if (o.t === 'checkbox') {
+    return '<label class="chk"><input type="checkbox" name="' + o.n + '" id="' + id + '"' + (o.v ? ' checked' : '') + '> ' + esc(o.l) + '</label>';
+  } else {
+    inp = '<input name="' + o.n + '" id="' + id + '" type="' + (o.t || 'text') + '" value="' + esc(o.v) + '"' + req
+      + (o.ph ? ' placeholder="' + esc(o.ph) + '"' : '') + (o.min !== undefined ? ' min="' + o.min + '"' : '') + (o.step ? ' step="' + o.step + '"' : '')
+      + (o.t === 'number' ? ' inputmode="decimal"' : '') + (o.t === 'file' ? ' accept="image/*,application/pdf"' : '') + '>';
+  }
+  return '<div class="fld' + (o.full ? ' full' : '') + '"><label for="' + id + '">' + esc(o.l) + (o.req ? ' *' : '') + '</label>' + inp + (o.hint ? '<small>' + esc(o.hint) + '</small>' : '') + '</div>';
+}
+function formVal(f, n) { var el = f.elements[n]; if (!el) return ''; if (el.type === 'checkbox') return el.checked; return el.value; }
+function setErr(f, msg) { var b = $('.err', f); if (!b) { b = document.createElement('div'); b.className = 'err'; f.appendChild(b); } b.textContent = msg; b.hidden = false; b.scrollIntoView({ block: 'nearest' }); }
+function btns(label, extra) { return '<div class="actions"><button class="btn pri" type="submit">' + esc(label || 'Save') + '</button>' + (extra || '') + '</div><div class="err" hidden></div>'; }
+function cancelBtn() { return '<button class="btn" type="button" data-act="close">Cancel</button>'; }
+function options(arr, blank) { var o = blank ? [{ v: '', l: blank }] : []; return o.concat(arr); }
+async function afterSave(msg) { closeModal(); await reload(); toast(msg); }
+
+// ---------- dashboard ----------
+function vDash() {
+  var D = S.D, today = todayISO(), mk = today.slice(0, 7);
+  var totalSeats = sum(S.data.rooms, function (r) { return r.Seats; });
+  var occ = D.active.length;
+  var rentMonth = sum(S.data.payments.filter(function (p) { return p.Type === 'Rent' && p.Date.slice(0, 7) === mk; }), function (p) { return p.Amount; });
+  var inMonth = sum(S.data.payments.filter(function (p) { return INCOME.indexOf(p.Type) >= 0 && p.Date.slice(0, 7) === mk; }), function (p) { return p.Amount; });
+  var overdue = S.data.tenants.filter(function (t) { return D.dues[t.ID].bal > 0; }).sort(function (a, b) { return D.dues[a.ID].list[0].date.localeCompare(D.dues[b.ID].list[0].date); });
+  var overdueAmt = sum(overdue, function (t) { return D.dues[t.ID].bal; });
+  var held = sum(Object.keys(D.held), function (k) { return D.held[k]; });
+  var soon = [];
+  var lim = addDays(today, 7);
+  D.active.forEach(function (t) {
+    var c = getCycles(t, 1); var last = c[c.length - 1];
+    if (last && last.date > today && last.date <= lim && last.balance > 0) soon.push({ t: t, c: last });
+  });
+  soon.sort(function (a, b) { return a.c.date.localeCompare(b.c.date); });
+  var ovRows = overdue.map(function (t) {
+    var d = D.dues[t.ID];
+    return '<div class="row" data-act="payRent" data-tid="' + t.ID + '" data-period="' + d.list[0].date + '"><div class="l"><b>' + esc(t.Name) + '</b><span class="mut sm">Room ' + esc(t.RoomNo) + ' · since ' + fmtDate(d.list[0].date) + ' · ' + d.list.length + ' month' + (d.list.length > 1 ? 's' : '') + (t.Status === 'Left' ? ' · left' : '') + '</span></div><span class="tag red nowrap">' + money(d.bal) + '</span></div>';
+  }).join('');
+  var soonRows = soon.map(function (x) {
+    return '<div class="row" data-act="payRent" data-tid="' + x.t.ID + '" data-period="' + x.c.date + '"><div class="l"><b>' + esc(x.t.Name) + '</b><span class="mut sm">Room ' + esc(x.t.RoomNo) + ' · due ' + fmtDate(x.c.date) + '</span></div><span class="tag amb nowrap">' + money(x.c.balance) + '</span></div>';
+  }).join('');
+  return '<div class="head"><h1>Home</h1><div><button class="btn pri" data-act="addPay">Add payment</button> <button class="btn" data-act="addTenant">Add tenant</button></div></div>'
+    + '<div class="stats">'
+    + '<div class="stat"><div class="l">Seats occupied</div><div class="n">' + occ + ' of ' + totalSeats + '</div><div class="l">' + (totalSeats - occ) + ' vacant</div></div>'
+    + '<div class="stat"><div class="l">Received in ' + fmtMonth(mk) + '</div><div class="n">' + money(inMonth) + '</div><div class="l">Rent: ' + money(rentMonth) + '</div></div>'
+    + '<div class="stat' + (overdueAmt > 0 ? ' bad' : '') + '"><div class="l">Overdue rent</div><div class="n">' + money(overdueAmt) + '</div><div class="l">' + overdue.length + ' tenant' + (overdue.length === 1 ? '' : 's') + '</div></div>'
+    + '<div class="stat"><div class="l">Security deposits held</div><div class="n">' + money(held) + '</div><div class="l">To be refunded</div></div></div>'
+    + '<div class="two"><div class="card"><h2>Overdue rent</h2><div class="list">' + (ovRows || '<div class="empty">No overdue rent</div>') + '</div></div>'
+    + '<div class="card"><h2>Due in the next 7 days</h2><div class="list">' + (soonRows || '<div class="empty">Nothing due soon</div>') + '</div></div></div>';
+}
+
+// ---------- rooms ----------
+function vRooms() {
+  var rooms = S.data.rooms.slice().sort(byRoom);
+  var total = sum(rooms, function (r) { return r.Seats; }); var occ = S.D.active.length;
+  var f = S.ui.roomF === 'vac' ? 'vac' : 'all';
+  var shown = rooms.filter(function (r) { return f === 'all' || Object.keys(S.D.byRoom[r.RoomNo] || {}).length < r.Seats; });
+  return '<div class="head"><h1>Rooms</h1><button class="btn pri" data-act="addRoom">Add room</button></div>'
+    + '<p class="mut">' + rooms.length + ' rooms, ' + total + ' seats, ' + occ + ' occupied, ' + (total - occ) + ' vacant</p>'
+    + '<div class="chips"><button class="chip' + (f === 'all' ? ' on' : '') + '" data-act="roomF" data-v="all">All rooms</button><button class="chip' + (f === 'vac' ? ' on' : '') + '" data-act="roomF" data-v="vac">With vacant seats</button></div>'
+    + '<div class="rooms">' + (shown.map(roomCard).join('') || '<div class="empty">No rooms</div>') + '</div>';
+}
+function roomCard(r) {
+  var seats = '';
+  for (var s = 1; s <= r.Seats; s++) {
+    var t = (S.D.byRoom[r.RoomNo] || {})[s];
+    if (t) {
+      var d = S.D.dues[t.ID].bal;
+      seats += '<button class="seat occ" data-act="openTenant" data-id="' + t.ID + '"><b>Seat ' + s + (d > 0 ? ' · <span style="color:var(--red)">rent due</span>' : '') + '</b><span>' + esc(t.Name) + '</span></button>';
+    } else {
+      seats += '<button class="seat vac" data-act="addTenant" data-room="' + esc(r.RoomNo) + '" data-seat="' + s + '"><b>Seat ' + s + '</b><span>Vacant, tap to add tenant</span></button>';
+    }
+  }
+  return '<div class="card room"><div class="rhead"><h3>Room ' + esc(r.RoomNo) + '</h3><span class="mut sm">' + r.Seats + ' seat' + (r.Seats > 1 ? 's' : '') + '</span><button class="btn sm" data-act="editRoom" data-room="' + esc(r.RoomNo) + '">Edit</button></div>'
+    + (r.Note ? '<div class="mut sm" style="margin-bottom:6px">' + esc(r.Note) + '</div>' : '') + '<div class="seats">' + seats + '</div></div>';
+}
+function roomForm(r) {
+  var isNew = !r;
+  r = r || { RoomNo: '', Seats: 2, Note: '' };
+  var del = (!isNew && isOA()) ? '<button class="btn danger" type="button" data-act="delRoom" data-room="' + esc(r.RoomNo) + '">Delete</button>' : '';
+  openModal(isNew ? 'Add room' : 'Edit room ' + r.RoomNo,
+    '<form data-form="room" data-new="' + (isNew ? 1 : 0) + '"><div class="fgrid">'
+    + fld({ n: 'RoomNo', l: 'Room number', v: r.RoomNo, req: true, ph: 'e.g. 16' }).replace('<input ', isNew ? '<input ' : '<input readonly ')
+    + fld({ n: 'Seats', l: 'Number of seats', t: 'select', v: r.Seats, opts: [{ v: 1, l: '1 seat (single)' }, { v: 2, l: '2 seats' }, { v: 3, l: '3 seats' }] })
+    + fld({ n: 'Note', l: 'Note (optional)', v: r.Note, full: true, ph: 'e.g. attached bathroom' })
+    + '</div>' + btns('Save room', cancelBtn() + del) + '</form>');
+}
+
+// ---------- tenants ----------
+function vTenants() {
+  var st = S.ui.ts || 'Active';
+  return '<div class="head"><h1>Tenants</h1><button class="btn pri" data-act="addTenant">Add tenant</button></div>'
+    + '<div class="tools"><input class="grow" type="search" placeholder="Search name, phone, CNIC, room" data-filter="tq" value="' + esc(S.ui.tq || '') + '">'
+    + '<select data-filter="ts"><option' + (st === 'Active' ? ' selected' : '') + '>Active</option><option' + (st === 'Left' ? ' selected' : '') + '>Left</option><option' + (st === 'All' ? ' selected' : '') + '>All</option></select></div>'
+    + '<div id="tlist"></div>';
+}
+function fillTenants() {
+  var q = (S.ui.tq || '').toLowerCase(); var st = S.ui.ts || 'Active';
+  var list = S.data.tenants.filter(function (t) { return st === 'All' || t.Status === st; })
+    .filter(function (t) { return !q || [t.Name, t.Phone, t.CNIC, t.RoomNo, t.GuardianName].join(' ').toLowerCase().indexOf(q) >= 0; });
+  list.sort(function (a, b) {
+    if (a.Status !== b.Status) return a.Status === 'Active' ? -1 : 1;
+    if (a.Status === 'Left') return b.LeaveDate.localeCompare(a.LeaveDate);
+    return byRoom(a, b) || a.SeatNo - b.SeatNo;
+  });
+  $('#tlist').innerHTML = list.length ? '<div class="tgrid">' + list.map(function (t) {
+    var d = S.D.dues[t.ID]; var held = S.D.held[t.ID] || 0;
+    var tag = t.Status === 'Left' ? '<span class="tag">Left ' + fmtDate(t.LeaveDate) + '</span>' : (d.bal > 0 ? '<span class="tag red">Due ' + money(d.bal) + '</span>' : '<span class="tag grn">Rent paid</span>');
+    return '<div class="tcard" data-act="openTenant" data-id="' + t.ID + '"><div class="top"><b>' + esc(t.Name) + '</b>' + tag + '</div>'
+      + '<span class="mut sm">' + (t.Status === 'Active' ? 'Room ' + esc(t.RoomNo) + ' · Seat ' + t.SeatNo : 'Was in room ' + esc(t.RoomNo)) + (t.Phone ? ' · ' + esc(t.Phone) : '') + '</span>'
+      + '<span class="sm">Rent ' + money(t.MonthlyRent) + ' · Deposit held ' + money(held) + '</span></div>';
+  }).join('') + '</div>' : '<div class="empty">No tenants found</div>';
+}
+function seatOptions(roomNo, selfId, cur) {
+  var room = S.data.rooms.filter(function (r) { return r.RoomNo === roomNo; })[0]; var o = [];
+  if (!room) return o;
+  for (var s = 1; s <= room.Seats; s++) {
+    var t = (S.D.byRoom[roomNo] || {})[s];
+    var taken = t && t.ID !== selfId;
+    o.push({ v: s, l: 'Seat ' + s + (taken ? ' (taken by ' + t.Name + ')' : ''), d: !!taken });
+  }
+  return o;
+}
+function suggestRent(roomNo) {
+  var room = S.data.rooms.filter(function (r) { return r.RoomNo === roomNo; })[0]; if (!room) return '';
+  var counts = {};
+  S.D.active.forEach(function (t) {
+    var r = S.data.rooms.filter(function (x) { return x.RoomNo === t.RoomNo; })[0];
+    if (r && r.Seats === room.Seats) counts[t.MonthlyRent] = (counts[t.MonthlyRent] || 0) + 1;
+  });
+  var best = '', n = 0; Object.keys(counts).forEach(function (k) { if (counts[k] > n) { n = counts[k]; best = k; } });
+  return best;
+}
+function tenantForm(t, pre) {
+  var isNew = !t; pre = pre || {};
+  var left = t && t.Status === 'Left';
+  t = t || { Name: '', Phone: '', CNIC: '', GuardianName: '', GuardianPhone: '', RoomNo: pre.room || '', SeatNo: pre.seat || '', MonthlyRent: '', SecurityDeposit: '', JoinDate: todayISO(), Notes: '' };
+  var rooms = S.data.rooms.slice().sort(byRoom);
+  if (!t.RoomNo && rooms.length) {
+    var freeRoom = rooms.filter(function (r) { return Object.keys(S.D.byRoom[r.RoomNo] || {}).length < r.Seats; })[0];
+    t.RoomNo = (freeRoom || rooms[0]).RoomNo;
+  }
+  var sOpts = seatOptions(t.RoomNo, t.ID, t.SeatNo);
+  var sel = t.SeatNo || ((sOpts.filter(function (x) { return !x.d; })[0] || {}).v || '');
+  if (isNew && !t.MonthlyRent) t.MonthlyRent = suggestRent(t.RoomNo);
+  var body = '<form data-form="tenant" data-new="' + (isNew ? 1 : 0) + '" data-id="' + esc(t.ID || '') + '"><div class="fgrid">'
+    + fld({ n: 'Name', l: 'Full name', v: t.Name, req: true, full: true })
+    + fld({ n: 'Phone', l: 'Phone', t: 'tel', v: t.Phone, ph: '+27 788 220600' })
+    + fld({ n: 'CNIC', l: 'CNIC / ID number', v: t.CNIC })
+    + fld({ n: 'GuardianName', l: 'Guardian name', v: t.GuardianName })
+    + fld({ n: 'GuardianPhone', l: 'Guardian phone', t: 'tel', v: t.GuardianPhone, ph: '+27 788 220600' })
+    + (left ? '' : fld({ n: 'RoomNo', l: 'Room', t: 'select', v: t.RoomNo, opts: rooms.map(function (r) { return { v: r.RoomNo, l: 'Room ' + r.RoomNo + ' (' + r.Seats + ' seat' + (r.Seats > 1 ? 's' : '') + ')' }; }) })
+      + fld({ n: 'SeatNo', l: 'Seat', t: 'select', v: sel, opts: sOpts }))
+    + fld({ n: 'MonthlyRent', l: 'Monthly rent for this seat', t: 'number', v: t.MonthlyRent, req: true, min: 0, step: 'any' })
+    + fld({ n: 'SecurityDeposit', l: 'Security deposit', t: 'number', v: t.SecurityDeposit, min: 0, step: 'any' })
+    + fld({ n: 'JoinDate', l: 'Joining date', t: 'date', v: t.JoinDate, req: true, hint: 'Rent is due on this date every month' })
+    + fld({ n: 'IdFile', l: 'ID copy (photo or PDF)', t: 'file', hint: t.IdFileName ? 'A file is saved. Choose a new one to replace it.' : 'Optional. Stored in your private Google Drive.' })
+    + fld({ n: 'Notes', l: 'Notes', t: 'textarea', v: t.Notes, full: true })
+    + (isNew ? fld({ n: 'GotDeposit', l: 'Security deposit received on joining', t: 'checkbox' }) + fld({ n: 'GotRent', l: 'First month rent received on joining', t: 'checkbox' }) : '')
+    + '</div>' + btns(isNew ? 'Add tenant' : 'Save changes', cancelBtn()) + '</form>';
+  openModal(isNew ? 'Add tenant' : 'Edit tenant', body, { wide: true });
+}
+function openTenant(id) {
+  var t = tenantById(id); if (!t) return;
+  var d = S.D.dues[id]; var held = S.D.held[id] || 0;
+  var paidDep = sum(S.data.payments.filter(function (p) { return p.TenantID === id && p.Type === 'Security Deposit'; }), function (p) { return p.Amount; });
+  var pays = S.data.payments.filter(function (p) { return p.TenantID === id; }).sort(function (a, b) { return b.Date.localeCompare(a.Date); });
+  var nextCyc = t.Status === 'Active' ? getCycles(t, 1).filter(function (c) { return c.date > todayISO(); })[0] : null;
+  var rows = pays.slice(0, 12).map(function (p) {
+    return '<tr><td class="nowrap">' + fmtDate(p.Date) + '</td><td>' + esc(p.Type) + (p.ForPeriod ? ' <span class="mut sm">' + (p.Type === 'AC Charges' ? fmtMonth(p.ForPeriod) : fmtDate(p.ForPeriod)) + '</span>' : '') + '</td><td class="num nowrap">' + (p.Type === 'Deposit Refund' ? '-' : '') + money(p.Amount) + '</td></tr>';
+  }).join('');
+  var kv = [
+    ['Status', t.Status === 'Active' ? '<span class="tag grn">Active</span>' : '<span class="tag">Left on ' + fmtDate(t.LeaveDate) + '</span>'],
+    ['Room and seat', t.Status === 'Active' ? 'Room ' + esc(t.RoomNo) + ', Seat ' + t.SeatNo : 'Room ' + esc(t.RoomNo)],
+    ['Phone', t.Phone ? '<a href="tel:' + esc(t.Phone) + '">' + esc(t.Phone) + '</a>' : '-'],
+    ['CNIC / ID', esc(t.CNIC || '-')],
+    ['Guardian', esc(t.GuardianName || '-') + (t.GuardianPhone ? ' · <a href="tel:' + esc(t.GuardianPhone) + '">' + esc(t.GuardianPhone) + '</a>' : '')],
+    ['Joined', fmtDate(t.JoinDate)],
+    ['Monthly rent', money(t.MonthlyRent) + (nextCyc ? ' <span class="mut sm">next due ' + fmtDate(nextCyc.date) + '</span>' : '')],
+    ['Deposit', 'agreed ' + money(t.SecurityDeposit) + ', received ' + money(paidDep) + ', held ' + money(held)],
+    ['Rent due now', d.bal > 0 ? '<span class="tag red">' + money(d.bal) + ' (' + d.list.length + ' month' + (d.list.length > 1 ? 's' : '') + ')</span>' : '<span class="tag grn">Nothing due</span>']
+  ];
+  if (t.Notes) kv.push(['Notes', esc(t.Notes)]);
+  var body = '<div class="kv">' + kv.map(function (r) { return '<div>' + r[0] + '</div><div>' + r[1] + '</div>'; }).join('') + '</div>'
+    + '<div class="actions" style="margin-top:0"><button class="btn pri" data-act="payFor" data-tid="' + id + '">Add payment</button><button class="btn" data-act="editTenant" data-id="' + id + '">Edit</button>'
+    + (t.IdFileName ? '<button class="btn" data-act="viewId" data-id="' + id + '">View ID copy</button>' : '')
+    + (t.Status === 'Active' ? '<button class="btn" data-act="leave" data-id="' + id + '">Mark as left</button>' : '')
+    + (role() === 'owner' && !pays.length ? '<button class="btn danger" data-act="delTenant" data-id="' + id + '">Delete</button>' : '') + '</div>'
+    + '<h2 style="margin-top:16px">Payment history</h2>' + (rows ? '<div class="tablewrap"><table style="min-width:0"><tbody>' + rows + '</tbody></table></div>' + (pays.length > 12 ? '<p class="mut sm">Showing latest 12 of ' + pays.length + '. See the Payments page for all.</p>' : '') : '<div class="empty">No payments yet</div>');
+  openModal(t.Name, body, { wide: true });
+}
+function leaveForm(id) {
+  var t = tenantById(id); var held = S.D.held[id] || 0; var d = S.D.dues[id];
+  openModal('Mark ' + t.Name + ' as left',
+    '<form data-form="leave" data-id="' + id + '">' + (d.bal > 0 ? '<div class="note">Rent still due: ' + money(d.bal) + '. Collect it before she leaves if needed.</div>' : '')
+    + '<div class="fgrid">' + fld({ n: 'LeaveDate', l: 'Leaving date', t: 'date', v: todayISO(), req: true })
+    + fld({ n: 'Method', l: 'Refund method', t: 'select', v: 'Cash', opts: METHODS })
+    + (held > 0 ? fld({ n: 'Refund', l: 'Refund full security deposit (' + money(held) + ')', t: 'checkbox', v: true }) : '<div class="mut sm" style="grid-column:1/-1">No security deposit is held for this tenant.</div>')
+    + '</div>' + btns('Confirm', cancelBtn()) + '</form>');
+}
+
+// ---------- payments ----------
+function vPay() {
+  var f = S.ui;
+  if (f.pm === undefined) f.pm = todayISO().slice(0, 7);
+  return '<div class="head"><h1>Payments</h1><button class="btn pri" data-act="addPay">Add payment</button></div>'
+    + '<div class="tools"><input type="month" data-filter="pm" value="' + esc(f.pm) + '" title="Leave empty for all months">'
+    + '<select data-filter="pt"><option value="">All types</option>' + TYPES.map(function (t) { return '<option' + (f.pt === t ? ' selected' : '') + '>' + t + '</option>'; }).join('') + '</select>'
+    + '<input class="grow" type="search" placeholder="Search tenant or note" data-filter="pq" value="' + esc(f.pq || '') + '"></div>'
+    + '<div id="plist"></div>';
+}
+function fillPay() {
+  var f = S.ui; var q = (f.pq || '').toLowerCase();
+  var list = S.data.payments.filter(function (p) { return (!f.pm || p.Date.slice(0, 7) === f.pm) && (!f.pt || p.Type === f.pt) && (!q || (tName(p.TenantID) + ' ' + p.Note).toLowerCase().indexOf(q) >= 0); })
+    .sort(function (a, b) { return b.Date.localeCompare(a.Date); });
+  var inc = sum(list.filter(function (p) { return p.Type !== 'Deposit Refund'; }), function (p) { return p.Amount; });
+  var ref = sum(list.filter(function (p) { return p.Type === 'Deposit Refund'; }), function (p) { return p.Amount; });
+  var rows = list.map(function (p) {
+    var per = p.ForPeriod ? (p.Type === 'AC Charges' ? fmtMonth(p.ForPeriod) : fmtDate(p.ForPeriod)) : '';
+    return '<tr><td class="nowrap">' + fmtDate(p.Date) + '</td><td>' + esc(tName(p.TenantID)) + '</td><td>' + esc(p.Type) + '</td><td>' + per + '</td><td class="num nowrap" style="' + (p.Type === 'Deposit Refund' ? 'color:var(--red)' : '') + '">' + (p.Type === 'Deposit Refund' ? '-' : '') + money(p.Amount) + '</td><td>' + esc(p.Method) + '</td><td>' + esc(p.Note) + '</td>'
+      + '<td class="nowrap">' + (isOA() ? '<button class="btn sm" data-act="editPay" data-id="' + p.ID + '">Edit</button> ' : '') + (role() === 'owner' ? '<button class="btn sm danger" data-act="delPay" data-id="' + p.ID + '">Delete</button>' : '') + '</td></tr>';
+  }).join('');
+  $('#plist').innerHTML = '<p class="mut">' + list.length + ' payments · received ' + money(inc) + (ref ? ' · refunded ' + money(ref) : '') + '</p>'
+    + (list.length ? '<div class="tablewrap"><table><thead><tr><th>Date</th><th>Tenant</th><th>Type</th><th>For</th><th class="num">Amount</th><th>Method</th><th>Note</th><th></th></tr></thead><tbody>' + rows + '</tbody></table></div>' : '<div class="empty">No payments found</div>');
+}
+function openPay(o) {
+  o = o || {};
+  var edit = o.edit ? S.data.payments.filter(function (p) { return p.ID === o.edit; })[0] : null;
+  var v = edit || { Date: todayISO(), Type: o.type || 'Rent', TenantID: o.tenantId || '', Amount: '', ForPeriod: o.period || '', Method: 'Cash', Note: '' };
+  var ts = S.data.tenants.slice().sort(function (a, b) { if (a.Status !== b.Status) return a.Status === 'Active' ? -1 : 1; return byRoom(a, b) || a.SeatNo - b.SeatNo; });
+  var topts = [{ v: '', l: 'Choose tenant' }].concat(ts.map(function (t) { return { v: t.ID, l: t.Name + (t.Status === 'Active' ? ' (Room ' + t.RoomNo + ')' : ' (left)') }; }));
+  var body = '<form data-form="pay" data-id="' + esc(edit ? edit.ID : '') + '"><div class="fgrid">'
+    + fld({ n: 'TenantID', l: 'Tenant', t: 'select', v: v.TenantID, opts: topts, full: true })
+    + fld({ n: 'Type', l: 'Payment type', t: 'select', v: v.Type, opts: TYPES })
+    + fld({ n: 'Date', l: 'Date received', t: 'date', v: v.Date, req: true })
+    + '<div class="fld full" id="pdyn"></div>'
+    + fld({ n: 'Amount', l: 'Amount', t: 'number', v: v.Amount, req: true, min: 0, step: 'any' })
+    + fld({ n: 'Method', l: 'Method', t: 'select', v: v.Method, opts: METHODS })
+    + fld({ n: 'Note', l: 'Note', v: v.Note, full: true, ph: 'Optional' })
+    + '</div>' + btns(edit ? 'Save changes' : 'Save payment', cancelBtn()) + '</form>';
+  var m = openModal(edit ? 'Edit payment' : 'Add payment', body);
+  var f = $('form', m); f._touched = !!edit; f._period = v.ForPeriod; f._edit = edit;
+  payRefresh(f, true);
+  f.addEventListener('change', function (e) {
+    var n = e.target.name;
+    if (n === 'TenantID' || n === 'Type') { f._period = ''; payRefresh(f, false); }
+    else if (n === 'ForPeriod') { f._period = e.target.value; payRefresh(f, false); }
+  });
+  f.elements.Amount.addEventListener('input', function () { f._touched = true; });
+}
+function payRefresh(f, first) {
+  var type = f.elements.Type.value; var tid = f.elements.TenantID.value; var t = tid ? tenantById(tid) : null;
+  var box = $('#pdyn', f); var html = ''; var amt = '';
+  f._cycle = null;
+  if (type === 'Rent') {
+    if (!t) { html = '<div class="mut sm">Choose a tenant to see the rent months.</div>'; }
+    else {
+      var cyc = getCycles(t, 2).filter(function (c) { return c.balance > 0 || c.date === f._period || (f._edit && c.date === f._edit.ForPeriod); });
+      if (!cyc.length) cyc = getCycles(t, 2).slice(-2);
+      if (!f._period || !cyc.some(function (c) { return c.date === f._period; })) f._period = cyc[0] ? cyc[0].date : '';
+      var sel = cyc.filter(function (c) { return c.date === f._period; })[0]; f._cycle = sel;
+      html = fld({ n: 'ForPeriod', l: 'Rent month (due date)', t: 'select', v: f._period, opts: cyc.map(function (c) { return { v: c.date, l: fmtDate(c.date) + ' · ' + (c.paid > 0 ? 'paid ' + money(c.paid) + ' of ' + money(c.due) : 'due ' + money(c.due)) }; }) });
+      amt = sel ? (f._edit && f._edit.ForPeriod === sel.date ? '' : sel.balance) : '';
+    }
+  } else if (type === 'AC Charges') {
+    var ym = f._period && /^\d{4}-\d{2}$/.test(f._period) ? f._period : todayISO().slice(0, 7);
+    f._period = ym;
+    html = fld({ n: 'ForPeriod', l: 'AC month', t: 'month', v: ym });
+    var rate = Number(S.data.settings.AcRatePerSeat || 0); amt = rate > 0 ? rate : '';
+  } else if (type === 'Security Deposit') {
+    if (t) { var got = sum(S.data.payments.filter(function (p) { return p.TenantID === tid && p.Type === 'Security Deposit' && (!f._edit || p.ID !== f._edit.ID); }), function (p) { return p.Amount; }); html = '<div class="mut sm">Agreed ' + money(t.SecurityDeposit) + ', received so far ' + money(got) + '</div>'; amt = Math.max(0, t.SecurityDeposit - got) || ''; }
+  } else if (type === 'Deposit Refund') {
+    if (t) { var held = (S.D.held[tid] || 0) + (f._edit && f._edit.Type === 'Deposit Refund' && f._edit.TenantID === tid ? f._edit.Amount : 0); html = '<div class="mut sm">Deposit held: ' + money(held) + '</div>'; amt = held > 0 ? held : ''; }
+  } else {
+    html = '<div class="mut sm">Tenant is optional for Misc (for example biometric card).</div>';
+  }
+  box.innerHTML = html;
+  if (!f._touched || !first) { if (!f._touched || (!first)) { if (!f._touched) f.elements.Amount.value = amt; } }
+}
+
+// ---------- expenses ----------
+function vExp() {
+  if (S.ui.em === undefined) S.ui.em = todayISO().slice(0, 7);
+  return '<div class="head"><h1>Expenses</h1><button class="btn pri" data-act="addExp">Add expense</button></div>'
+    + '<div class="tools"><input type="month" data-filter="em" value="' + esc(S.ui.em) + '" title="Leave empty for all months"><input class="grow" type="search" placeholder="Search expenses" data-filter="eq" value="' + esc(S.ui.eq || '') + '"></div><div id="elist"></div>';
+}
+function fillExp() {
+  var q = (S.ui.eq || '').toLowerCase();
+  var list = S.data.expenses.filter(function (x) { return (!S.ui.em || x.Date.slice(0, 7) === S.ui.em) && (!q || (x.Category + ' ' + x.Description).toLowerCase().indexOf(q) >= 0); }).sort(function (a, b) { return b.Date.localeCompare(a.Date); });
+  var total = sum(list, function (x) { return x.Amount; });
+  var rows = list.map(function (x) {
+    return '<tr><td class="nowrap">' + fmtDate(x.Date) + '</td><td>' + esc(x.Category) + '</td><td>' + esc(x.Description) + '</td><td class="num nowrap">' + money(x.Amount) + '</td><td class="nowrap"><button class="btn sm" data-act="editExp" data-id="' + x.ID + '">Edit</button> ' + (role() === 'owner' ? '<button class="btn sm danger" data-act="delExp" data-id="' + x.ID + '">Delete</button>' : '') + '</td></tr>';
+  }).join('');
+  $('#elist').innerHTML = '<p class="mut">' + list.length + ' expenses · total ' + money(total) + '</p>'
+    + (list.length ? '<div class="tablewrap"><table><thead><tr><th>Date</th><th>Category</th><th>Description</th><th class="num">Amount</th><th></th></tr></thead><tbody>' + rows + '</tbody></table></div>' : '<div class="empty">No expenses found</div>');
+}
+function expForm(id) {
+  var x = id ? S.data.expenses.filter(function (e) { return e.ID === id; })[0] : { Date: todayISO(), Category: '', Description: '', Amount: '' };
+  var cats = Array.from(new Set(S.data.expenses.map(function (e) { return e.Category; }).filter(Boolean))).sort();
+  openModal(id ? 'Edit expense' : 'Add expense',
+    '<form data-form="exp" data-id="' + esc(id || '') + '"><div class="fgrid">'
+    + fld({ n: 'Date', l: 'Date', t: 'date', v: x.Date, req: true })
+    + fld({ n: 'Amount', l: 'Amount', t: 'number', v: x.Amount, req: true, min: 0, step: 'any' })
+    + fld({ n: 'Category', l: 'Category', v: x.Category, ph: 'e.g. Electricity' }).replace('<input ', '<input list="cats" ')
+    + '<datalist id="cats">' + cats.map(function (c) { return '<option value="' + esc(c) + '">'; }).join('') + '</datalist>'
+    + fld({ n: 'Description', l: 'Description', v: x.Description, full: true })
+    + '</div>' + btns('Save', cancelBtn()) + '</form>');
+}
+
+// ---------- reports ----------
+function repData(prefix) {
+  var pays = S.data.payments.filter(function (p) { return p.Date.indexOf(prefix) === 0; });
+  var inc = {}; INCOME.forEach(function (t) { inc[t] = 0; }); var refunds = 0;
+  pays.forEach(function (p) { if (p.Type === 'Deposit Refund') refunds += p.Amount; else inc[p.Type] = (inc[p.Type] || 0) + p.Amount; });
+  var exps = S.data.expenses.filter(function (x) { return x.Date.indexOf(prefix) === 0; });
+  var byCat = {}; exps.forEach(function (x) { var k = x.Category || 'Other'; byCat[k] = (byCat[k] || 0) + x.Amount; });
+  var incTotal = sum(INCOME, function (t) { return inc[t]; }); var exTotal = sum(exps, function (x) { return x.Amount; });
+  return { pays: pays, inc: inc, incTotal: incTotal, refunds: refunds, exps: exps, exTotal: exTotal, byCat: byCat, net: incTotal - refunds - exTotal, profit: incTotal - inc['Security Deposit'] - exTotal };
+}
+function vRep() {
+  var u = S.ui; var mode = u.rmode === 'year' ? 'year' : 'month';
+  if (!u.rmonth) u.rmonth = todayISO().slice(0, 7);
+  if (!u.ryear) u.ryear = todayISO().slice(0, 4);
+  var prefix = mode === 'month' ? u.rmonth : u.ryear;
+  var R = repData(prefix);
+  var head = '<div class="head"><h1>Reports</h1></div><div class="tools"><select data-filter="rmode"><option value="month"' + (mode === 'month' ? ' selected' : '') + '>Month</option><option value="year"' + (mode === 'year' ? ' selected' : '') + '>Year</option></select>'
+    + (mode === 'month' ? '<input type="month" data-filter="rmonth" value="' + esc(u.rmonth) + '">' : '<input type="number" data-filter="ryear" value="' + esc(u.ryear) + '" min="2000" max="2100" style="width:100px">')
+    + '<button class="btn" data-act="csvPay">Export payments</button><button class="btn" data-act="csvExp">Export expenses</button></div>';
+  var cards = '<div class="stats"><div class="stat"><div class="l">Income received</div><div class="n">' + money(R.incTotal) + '</div></div>'
+    + '<div class="stat"><div class="l">Deposits refunded</div><div class="n">' + money(R.refunds) + '</div></div>'
+    + '<div class="stat"><div class="l">Expenses</div><div class="n">' + money(R.exTotal) + '</div></div>'
+    + '<div class="stat"><div class="l">Net cash</div><div class="n">' + money(R.net) + '</div><div class="l">Income minus refunds and expenses</div></div>'
+    + '<div class="stat"><div class="l">Profit without deposits</div><div class="n">' + money(R.profit) + '</div><div class="l">Rent, AC and misc minus expenses</div></div></div>';
+  var incRows = INCOME.map(function (t) { return '<tr><td>' + t + '</td><td class="num">' + money(R.inc[t]) + '</td></tr>'; }).join('') + '<tr class="tot"><td>Total income</td><td class="num">' + money(R.incTotal) + '</td></tr>';
+  var catKeys = Object.keys(R.byCat).sort(function (a, b) { return R.byCat[b] - R.byCat[a]; });
+  var catRows = catKeys.map(function (k) { return '<tr><td>' + esc(k) + '</td><td class="num">' + money(R.byCat[k]) + '</td></tr>'; }).join('') + '<tr class="tot"><td>Total expenses</td><td class="num">' + money(R.exTotal) + '</td></tr>';
+  var body = '<div class="two"><div><h2>Income by type</h2><div class="tablewrap"><table style="min-width:0"><tbody>' + incRows + '</tbody></table></div></div>'
+    + '<div><h2>Expenses by category</h2><div class="tablewrap"><table style="min-width:0"><tbody>' + (catKeys.length ? catRows : '<tr><td class="empty">No expenses</td></tr>') + '</tbody></table></div></div></div>';
+  var extra = '';
+  if (mode === 'month') {
+    var due = 0, paid = 0;
+    S.data.tenants.forEach(function (t) { getCycles(t, 13).forEach(function (c) { if (c.date.slice(0, 7) === prefix) { due += c.due; paid += Math.min(c.paid, c.due); } }); });
+    extra = '<h2 style="margin-top:16px">Rent for this month</h2><div class="card">Rent due in ' + fmtMonth(prefix) + ': <b>' + money(due) + '</b>. Received for those dues: <b>' + money(paid) + '</b>. Still pending: <b>' + money(due - paid) + '</b>.</div>';
+  } else {
+    var rows = '', tot = { r: 0, d: 0, a: 0, m: 0, f: 0, e: 0, n: 0 };
+    for (var m = 1; m <= 12; m++) {
+      var x = repData(prefix + '-' + pad(m));
+      rows += '<tr><td>' + MON[m - 1] + '</td><td class="num">' + money(x.inc['Rent']) + '</td><td class="num">' + money(x.inc['Security Deposit']) + '</td><td class="num">' + money(x.inc['AC Charges']) + '</td><td class="num">' + money(x.inc['Misc']) + '</td><td class="num">' + money(x.refunds) + '</td><td class="num">' + money(x.exTotal) + '</td><td class="num">' + money(x.net) + '</td></tr>';
+      tot.r += x.inc['Rent']; tot.d += x.inc['Security Deposit']; tot.a += x.inc['AC Charges']; tot.m += x.inc['Misc']; tot.f += x.refunds; tot.e += x.exTotal; tot.n += x.net;
+    }
+    extra = '<h2 style="margin-top:16px">Month by month</h2><div class="tablewrap"><table><thead><tr><th>Month</th><th class="num">Rent</th><th class="num">Deposit</th><th class="num">AC</th><th class="num">Misc</th><th class="num">Refunds</th><th class="num">Expenses</th><th class="num">Net cash</th></tr></thead><tbody>' + rows
+      + '<tr class="tot"><td>Total</td><td class="num">' + money(tot.r) + '</td><td class="num">' + money(tot.d) + '</td><td class="num">' + money(tot.a) + '</td><td class="num">' + money(tot.m) + '</td><td class="num">' + money(tot.f) + '</td><td class="num">' + money(tot.e) + '</td><td class="num">' + money(tot.n) + '</td></tr></tbody></table></div>';
+  }
+  return head + cards + body + extra;
+}
+function csvText(rows) { return rows.map(function (r) { return r.map(function (c) { c = String(c == null ? '' : c); return /[",\n]/.test(c) ? '"' + c.replace(/"/g, '""') + '"' : c; }).join(','); }).join('\r\n'); }
+function download(name, text) {
+  var b = new Blob(['﻿' + text], { type: 'text/csv' }); var a = document.createElement('a');
+  a.href = URL.createObjectURL(b); a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function () { URL.revokeObjectURL(a.href); }, 3000);
+}
+
+// ---------- users and settings ----------
+function vUsers() {
+  var rows = S.users.map(function (u) {
+    return '<tr><td>' + esc(u.Username) + '</td><td>' + esc(u.Name) + '</td><td>' + esc(u.Role) + '</td><td>' + (u.Active === 'Yes' ? '<span class="tag grn">Active</span>' : '<span class="tag">Disabled</span>') + '</td><td class="nowrap"><button class="btn sm" data-act="editUser" data-u="' + esc(u.Username) + '">Edit</button> <button class="btn sm" data-act="resetUser" data-u="' + esc(u.Username) + '">Reset password</button></td></tr>';
+  }).join('');
+  return '<div class="head"><h1>Users</h1><button class="btn pri" data-act="addUser">Add user</button></div>'
+    + '<p class="mut">Owner: everything. Admin: everything except users, settings and deleting records. Warden: rooms, tenants and payments only.</p>'
+    + '<div class="tablewrap"><table><thead><tr><th>Username</th><th>Name</th><th>Role</th><th>Status</th><th></th></tr></thead><tbody>' + rows + '</tbody></table></div>';
+}
+function userForm(uname) {
+  var u = uname ? S.users.filter(function (x) { return x.Username === uname; })[0] : { Username: '', Name: '', Role: 'warden', Active: 'Yes' };
+  var isNew = !uname;
+  openModal(isNew ? 'Add user' : 'Edit user', '<form data-form="user" data-new="' + (isNew ? 1 : 0) + '"><div class="fgrid">'
+    + fld({ n: 'Username', l: 'Username', v: u.Username, req: true, hint: 'Small letters and numbers only' }).replace('<input ', isNew ? '<input ' : '<input readonly ')
+    + fld({ n: 'Name', l: 'Full name', v: u.Name, req: true })
+    + fld({ n: 'Role', l: 'Role', t: 'select', v: u.Role, opts: ['warden', 'admin', 'owner'] })
+    + (isNew ? fld({ n: 'Password', l: 'Temporary password', v: '', req: true, hint: 'At least 8 characters. The user must change it at first login.' }) : fld({ n: 'Active', l: 'Status', t: 'select', v: u.Active, opts: [{ v: 'Yes', l: 'Active' }, { v: 'No', l: 'Disabled' }] }))
+    + '</div>' + btns('Save', cancelBtn()) + '</form>');
+}
+function vSet() {
+  var s = S.data.settings;
+  return '<div class="head"><h1>Settings</h1></div><form class="card" data-form="settings"><div class="fgrid">'
+    + fld({ n: 'HostelName', l: 'Hostel name', v: s.HostelName || '' })
+    + fld({ n: 'Currency', l: 'Currency label', v: s.Currency || 'Rs' })
+    + fld({ n: 'AcRatePerSeat', l: 'AC charge per seat per month', t: 'number', v: s.AcRatePerSeat || 0, min: 0, step: 'any', hint: 'Used as the default amount when adding AC charges' })
+    + '</div>' + btns('Save settings') + '</form>';
+}
+function pwForm(lock) {
+  openModal(lock ? 'Set a new password' : 'Change password', '<form data-form="pw">' + (lock ? '<div class="note">Please set your own password to continue.</div>' : '') + '<div class="fgrid">'
+    + fld({ n: 'old', l: 'Current password', t: 'password', req: true, full: true })
+    + fld({ n: 'new', l: 'New password (8 or more characters)', t: 'password', req: true, full: true })
+    + fld({ n: 'new2', l: 'Repeat new password', t: 'password', req: true, full: true })
+    + '</div>' + btns('Save password', lock ? '' : cancelBtn()) + '</form>', { lock: !!lock });
+}
+
+// ---------- files ----------
+function readFile(file) { return new Promise(function (res, rej) { var r = new FileReader(); r.onload = function () { res(r.result); }; r.onerror = function () { rej(new Error('Could not read the file')); }; r.readAsDataURL(file); }); }
+async function prepFile(file) {
+  if (file.type === 'application/pdf') {
+    if (file.size > 4 * 1024 * 1024) throw new Error('PDF is too big (maximum 4 MB)');
+    var d = await readFile(file); return { mime: 'application/pdf', data: d.split(',')[1] };
+  }
+  if (file.type.indexOf('image/') !== 0) throw new Error('Please choose a photo or a PDF');
+  var url = await readFile(file);
+  var img = await new Promise(function (res, rej) { var i = new Image(); i.onload = function () { res(i); }; i.onerror = function () { rej(new Error('Could not open this photo')); }; i.src = url; });
+  var sc = Math.min(1, 1600 / Math.max(img.width, img.height));
+  var c = document.createElement('canvas'); c.width = Math.round(img.width * sc); c.height = Math.round(img.height * sc);
+  c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+  return { mime: 'image/jpeg', data: c.toDataURL('image/jpeg', 0.82).split(',')[1] };
+}
+
+// ---------- actions ----------
+var ACT = {
+  go: function (d) { go(d.v); },
+  close: function () { closeModal(); },
+  refresh: async function () { try { await reload(); toast('Updated'); } catch (e) { toast(e.message); } },
+  logout: async function () { try { await api('logout', {}, true); } catch (e) { /* ignore */ } doLogout(); },
+  changePw: function () { pwForm(false); },
+  more: function () {
+    var rest = navItems().slice(4);
+    openModal('More', '<div class="list">' + rest.map(function (n) { return '<div class="row" data-act="goClose" data-v="' + n.id + '"><div class="l"><b>' + n.i + ' ' + n.l + '</b></div></div>'; }).join('')
+      + '<div class="row" data-act="install"><div class="l"><b>📲 Install app</b></div></div><div class="row" data-act="changePwClose"><div class="l"><b>🔑 Change password</b></div></div><div class="row" data-act="logout"><div class="l"><b>🚪 Sign out</b></div></div></div>'
+      + '<p class="mut sm" style="margin-top:10px">Signed in as ' + esc(S.me.Name) + ' (' + esc(S.me.Role) + ')</p>');
+  },
+  goClose: function (d) { closeModal(); go(d.v); },
+  changePwClose: function () { pwForm(false); },
+  install: async function () {
+    if (S.installEv) { var e = S.installEv; S.installEv = null; closeModal(); e.prompt(); return; }
+    openModal('Install the app', '<p>On Android Chrome: tap the three dots menu, then <b>Install app</b> (or <b>Add to Home screen</b>).</p><p>On a computer with Chrome or Edge: click the install icon at the right end of the address bar.</p><div class="actions"><button class="btn pri" data-act="close">OK</button></div>');
+  },
+  roomF: function (d) { S.ui.roomF = d.v; render(); },
+  addRoom: function () { roomForm(null); },
+  editRoom: function (d) { roomForm(S.data.rooms.filter(function (r) { return r.RoomNo === d.room; })[0]); },
+  delRoom: async function (d) { if (!confirm('Delete room ' + d.room + '?')) return; try { await api('deleteRoom', { roomNo: d.room }); await afterSave('Room deleted'); } catch (e) { toast(e.message); } },
+  addTenant: function (d) { tenantForm(null, { room: d && d.room, seat: d && d.seat ? Number(d.seat) : '' }); },
+  openTenant: function (d) { openTenant(d.id); },
+  editTenant: function (d) { tenantForm(tenantById(d.id)); },
+  leave: function (d) { leaveForm(d.id); },
+  delTenant: async function (d) { if (!confirm('Delete this tenant record? This cannot be undone.')) return; try { await api('deleteTenant', { id: d.id }); await afterSave('Tenant deleted'); } catch (e) { toast(e.message); } },
+  viewId: async function (d) {
+    try {
+      var j = await api('getId', { tenantId: d.id });
+      var bin = atob(j.data); var bytes = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      var url = URL.createObjectURL(new Blob([bytes], { type: j.mime }));
+      var t = tenantById(d.id);
+      openModal('ID copy: ' + (t ? t.Name : ''), (j.mime.indexOf('image/') === 0 ? '<img class="idimg" src="' + url + '" alt="ID copy">' : '<p>This file is a PDF.</p>')
+        + '<div class="actions"><a class="btn pri" style="text-decoration:none;text-align:center" href="' + url + '" target="_blank" rel="noopener" download="' + esc(j.name) + '">Open or download</a><button class="btn" data-act="openTenant" data-id="' + d.id + '">Back</button></div>', { wide: true });
+    } catch (e) { toast(e.message); }
+  },
+  addPay: function () { openPay({}); },
+  payFor: function (d) { openPay({ tenantId: d.tid }); },
+  payRent: function (d) { openPay({ tenantId: d.tid, type: 'Rent', period: d.period }); },
+  editPay: function (d) { openPay({ edit: d.id }); },
+  delPay: async function (d) { if (!confirm('Delete this payment?')) return; try { await api('deletePayment', { id: d.id }); await reload(); toast('Payment deleted'); } catch (e) { toast(e.message); } },
+  addExp: function () { expForm(null); },
+  editExp: function (d) { expForm(d.id); },
+  delExp: async function (d) { if (!confirm('Delete this expense?')) return; try { await api('deleteExpense', { id: d.id }); await reload(); toast('Expense deleted'); } catch (e) { toast(e.message); } },
+  csvPay: function () {
+    var prefix = S.ui.rmode === 'year' ? S.ui.ryear : S.ui.rmonth; var R = repData(prefix);
+    download('payments-' + prefix + '.csv', csvText([['Date', 'Tenant', 'Type', 'For', 'Amount', 'Method', 'Note']].concat(R.pays.sort(function (a, b) { return a.Date.localeCompare(b.Date); }).map(function (p) { return [p.Date, tName(p.TenantID), p.Type, p.ForPeriod, (p.Type === 'Deposit Refund' ? -p.Amount : p.Amount), p.Method, p.Note]; }))));
+  },
+  csvExp: function () {
+    var prefix = S.ui.rmode === 'year' ? S.ui.ryear : S.ui.rmonth; var R = repData(prefix);
+    download('expenses-' + prefix + '.csv', csvText([['Date', 'Category', 'Description', 'Amount']].concat(R.exps.sort(function (a, b) { return a.Date.localeCompare(b.Date); }).map(function (x) { return [x.Date, x.Category, x.Description, x.Amount]; }))));
+  },
+  addUser: function () { userForm(null); },
+  editUser: function (d) { userForm(d.u); },
+  resetUser: function (d) {
+    openModal('Reset password for ' + d.u, '<form data-form="reset" data-u="' + esc(d.u) + '"><div class="fgrid">' + fld({ n: 'Password', l: 'New temporary password', req: true, full: true, hint: 'At least 8 characters. The user must change it at next login.' }) + '</div>' + btns('Reset', cancelBtn()) + '</form>');
+  }
+};
+
+var FORMS = {
+  login: async function (f) {
+    var j = await api('login', { username: formVal(f, 'u'), password: formVal(f, 'p') });
+    S.token = j.token; store('hs_token', j.token); S.me = j.me;
+    if (j.me.MustChange === 'Yes') { $('#app').innerHTML = ''; pwForm(true); return; }
+    await reload();
+  },
+  pw: async function (f) {
+    if (formVal(f, 'new') !== formVal(f, 'new2')) throw new Error('The two new passwords are not the same');
+    await api('changePassword', { oldPassword: formVal(f, 'old'), newPassword: formVal(f, 'new') });
+    closeModal(); await reload(); toast('Password changed');
+  },
+  room: async function (f) {
+    await api('saveRoom', { isNew: f.dataset.new === '1', room: { RoomNo: formVal(f, 'RoomNo'), Seats: Number(formVal(f, 'Seats')), Note: formVal(f, 'Note') } });
+    await afterSave('Room saved');
+  },
+  tenant: async function (f) {
+    var isNew = f.dataset.new === '1'; var left = !f.elements.RoomNo;
+    var old = isNew ? null : tenantById(f.dataset.id);
+    var t = {
+      ID: f.dataset.id, Name: formVal(f, 'Name'), Phone: formVal(f, 'Phone'), CNIC: formVal(f, 'CNIC'), GuardianName: formVal(f, 'GuardianName'), GuardianPhone: formVal(f, 'GuardianPhone'),
+      RoomNo: left ? old.RoomNo : formVal(f, 'RoomNo'), SeatNo: left ? old.SeatNo : Number(formVal(f, 'SeatNo')),
+      MonthlyRent: formVal(f, 'MonthlyRent'), SecurityDeposit: formVal(f, 'SecurityDeposit') || 0, JoinDate: formVal(f, 'JoinDate'), Notes: formVal(f, 'Notes')
+    };
+    var file = f.elements.IdFile.files[0]; var prepared = file ? await prepFile(file) : null;
+    var j = await api('saveTenant', { isNew: isNew, tenant: t });
+    var id = j.id; var problems = [];
+    if (isNew && formVal(f, 'GotDeposit') && Number(t.SecurityDeposit) > 0) {
+      try { await api('savePayment', { payment: { Date: t.JoinDate, TenantID: id, Type: 'Security Deposit', Amount: t.SecurityDeposit, Method: 'Cash' } }); } catch (e) { problems.push('deposit: ' + e.message); }
+    }
+    if (isNew && formVal(f, 'GotRent')) {
+      try { await api('savePayment', { payment: { Date: t.JoinDate, TenantID: id, Type: 'Rent', Amount: t.MonthlyRent, ForPeriod: t.JoinDate, RentDue: t.MonthlyRent, Method: 'Cash' } }); } catch (e) { problems.push('rent: ' + e.message); }
+    }
+    if (prepared) {
+      try { await api('uploadId', { tenantId: id, mime: prepared.mime, data: prepared.data }); } catch (e) { problems.push('ID copy: ' + e.message); }
+    }
+    await afterSave(problems.length ? 'Saved, but: ' + problems.join('; ') : (isNew ? 'Tenant added' : 'Changes saved'));
+  },
+  leave: async function (f) {
+    var j = await api('leaveTenant', { id: f.dataset.id, leaveDate: formVal(f, 'LeaveDate'), refund: !!formVal(f, 'Refund'), method: formVal(f, 'Method') });
+    await afterSave(j.refunded ? 'Marked as left. Deposit refunded: ' + money(j.refunded) : 'Marked as left');
+  },
+  pay: async function (f) {
+    var type = formVal(f, 'Type');
+    var p = { ID: f.dataset.id, Date: formVal(f, 'Date'), TenantID: formVal(f, 'TenantID'), Type: type, Amount: formVal(f, 'Amount'), ForPeriod: f.elements.ForPeriod ? formVal(f, 'ForPeriod') : '', Method: formVal(f, 'Method'), Note: formVal(f, 'Note') };
+    if (type === 'Rent') p.RentDue = f._cycle ? f._cycle.due : p.Amount;
+    await api('savePayment', { payment: p });
+    await afterSave('Payment saved');
+  },
+  exp: async function (f) {
+    await api('saveExpense', { expense: { ID: f.dataset.id, Date: formVal(f, 'Date'), Amount: formVal(f, 'Amount'), Category: formVal(f, 'Category'), Description: formVal(f, 'Description') } });
+    await afterSave('Expense saved');
+  },
+  user: async function (f) {
+    var isNew = f.dataset.new === '1';
+    await api('saveUser', { isNew: isNew, user: { Username: formVal(f, 'Username'), Name: formVal(f, 'Name'), Role: formVal(f, 'Role'), Password: isNew ? formVal(f, 'Password') : undefined, Active: isNew ? 'Yes' : formVal(f, 'Active') } });
+    closeModal(); var j = await api('listUsers'); S.users = j.users; render(); toast('User saved');
+  },
+  reset: async function (f) {
+    await api('resetPassword', { username: f.dataset.u, password: formVal(f, 'Password') });
+    closeModal(); toast('Password reset');
+  },
+  settings: async function (f) {
+    await api('saveSettings', { settings: { HostelName: formVal(f, 'HostelName'), Currency: formVal(f, 'Currency'), AcRatePerSeat: formVal(f, 'AcRatePerSeat') } });
+    await reload(); toast('Settings saved');
+  }
+};
+
+// ---------- events ----------
+document.addEventListener('click', function (e) {
+  var el = e.target.closest('[data-act]'); if (!el) return;
+  var f = ACT[el.dataset.act]; if (!f) return;
+  if (el.tagName === 'A' && el.hasAttribute('download')) return;
+  e.preventDefault(); f(el.dataset, el);
+});
+document.addEventListener('submit', async function (e) {
+  var f = e.target.closest('form[data-form]'); if (!f) return;
+  e.preventDefault();
+  var h = FORMS[f.dataset.form]; if (!h) return;
+  var b = $('button[type=submit]', f); var er = $('.err', f); if (er && f.dataset.form !== 'login') er.hidden = true;
+  try { if (b) b.disabled = true; await h(f); }
+  catch (err) { setErr(f, err.message || 'Something went wrong'); }
+  finally { if (b) b.disabled = false; }
+});
+document.addEventListener('input', function (e) {
+  var k = e.target.dataset && e.target.dataset.filter; if (!k) return;
+  S.ui[k] = e.target.value;
+  if (k === 'tq' || k === 'ts') fillTenants();
+  else if (k === 'pm' || k === 'pt' || k === 'pq') fillPay();
+  else if (k === 'em' || k === 'eq') fillExp();
+  else if (k === 'rmode' || k === 'rmonth' || k === 'ryear') render();
+});
+window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); S.installEv = e; });
+
+// ---------- start ----------
+async function boot() {
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () { });
+  S.token = store('hs_token');
+  if (!S.token) return loginView();
+  try { await reload(); }
+  catch (e) {
+    if (S.token) {
+      $('#app').innerHTML = '<div class="login"><div class="card lcard"><h1>Hostel Manager</h1><p class="mut">' + esc(e.message) + '</p><button class="btn pri block" onclick="location.reload()">Try again</button></div></div>';
+    }
+  }
+}
+boot();
+</script>
+</body>
+</html>
